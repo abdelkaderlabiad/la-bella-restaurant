@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>لوحة الإدارة | La Bella</title><link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="monogram" aria-hidden="true">LB</span><span><strong dir="ltr">La Bella</strong><small>إدارة المطعم</small></span></a>
+  <nav class="top-links" aria-label="التنقل"><a href="index.html">الموقع</a><a href="orders.html">الطلبات</a><a href="admin.html" aria-current="page">الإدارة</a></nav>
+</header>
+<main class="shell">
+  <div class="intro"><div><p class="eyebrow">LA BELLA / ADMIN</p><h1>لوحة الإدارة</h1><p class="sub">إدارة قائمة المطعم وإعداداته من مكان واحد.</p></div><button class="btn secondary" id="refresh" type="button">تحديث البيانات</button></div>
+  <p id="msg" class="notice" role="status"></p>
+  <section class="login-box" id="login-box"><h2>تسجيل الدخول</h2><p class="hint">أدخل كلمة سر الإدارة للوصول إلى الإعدادات.</p>
+    <form id="login"><label class="field">كلمة السر<input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" required></label><button class="btn">دخول الإدارة</button></form>
+  </section>
+  <div class="workspace" id="app" hidden>
+    <nav class="side-nav" aria-label="أقسام الإدارة"><a href="#menu-panel">قائمة الطعام</a><a href="#promo-panel">أكواد الخصم</a><a href="#social-panel">روابط التواصل</a><a href="#hours-panel">أوقات العمل</a><a href="#wa-panel">واتساب</a></nav>
+    <div>
+      <section class="panel" id="menu-panel">
+        <div class="panel-head"><span class="section-num">01</span><div><h2>قائمة الطعام</h2><p class="hint">إضافة المنتجات وتعديل الأسعار والتوفر.</p></div></div>
+        <form id="product" class="form-grid">
+          <input name="id" type="hidden"><input name="description" type="hidden">
+          <label class="field">اسم المنتج<input name="name" placeholder="اسم المنتج" required></label>
+          <label class="field">التصنيف<input name="category" placeholder="meal:other أو drink:other" required></label>
+          <label class="field">السعر (DA)<input name="price" type="number" min="0" step="any" required></label>
+          <label class="field">التوفر<select name="available"><option value="1">متوفر</option><option value="0">غير متوفر</option></select></label>
+          <label class="field full">رابط الصورة<input name="image" placeholder="https://..."></label>
+          <div class="actions full"><button class="btn">حفظ المنتج</button><button class="btn secondary" type="reset">منتج جديد</button></div>
+        </form><div class="item-list" id="products"></div>
+      </section>
+      <section class="panel" id="promo-panel">
+        <div class="panel-head"><span class="section-num">02</span><div><h2>أكواد الخصم</h2><p class="hint">إنشاء كود وتحديد نسبة الخصم.</p></div></div>
+        <form id="promo" class="form-grid"><label class="field">الكود<input name="code" required></label><label class="field">النسبة %<input name="value" type="number" min="1" max="100" required></label><div class="actions full"><button class="btn">حفظ الكود</button></div></form>
+        <div class="item-list" id="promos"></div>
+      </section>
+      <section class="panel" id="social-panel">
+        <div class="panel-head"><span class="section-num">03</span><div><h2>روابط التواصل</h2><p class="hint">إدارة حسابات المطعم وروابطها.</p></div></div>
+        <form id="social" class="form-grid"><input name="id" type="hidden">
+          <label class="field">المنصة<select name="platform"><option>facebook</option><option>instagram</option><option>tiktok</option><option>youtube</option><option>snapchat</option><option>x</option><option>telegram</option><option>website</option><option>other</option></select></label>
+          <label class="field">الرابط<input name="url" type="url" placeholder="https://..." required></label>
+          <label class="field full">الاسم الظاهر<input name="handle" placeholder="اختياري"></label>
+          <div class="actions full"><button class="btn">حفظ الرابط</button><button class="btn secondary" type="reset">رابط جديد</button></div>
+        </form><div class="item-list" id="socials"></div>
+      </section>
+      <section class="panel" id="hours-panel">
+        <div class="panel-head"><span class="section-num">04</span><div><h2>أوقات العمل</h2><p class="hint">حدد ساعات الفتح والإغلاق لكل يوم.</p></div></div>
+        <form id="hours"><div id="days"></div><div class="actions" style="margin-top:16px"><button class="btn">حفظ الأوقات</button></div></form>
+      </section>
+      <section class="panel" id="wa-panel">
+        <div class="panel-head"><span class="section-num">05</span><div><h2>رقم واتساب</h2><p class="hint">الرقم المستخدم للتواصل مع المطعم.</p></div></div>
+        <form id="wa" class="form-grid"><label class="field">الرقم الدولي<input name="whatsapp" dir="ltr" pattern="\d{8,15}" placeholder="213..." required></label><div class="actions"><button class="btn">حفظ الرقم</button></div></form>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="dashboard-i18n.js"></script>
+
+<script src="dashboard-admin.js"></script>
+<script>
+const loginObserver = new MutationObserver(() => { document.getElementById("login-box").hidden = document.getElementById("login").hidden; });
+loginObserver.observe(document.getElementById("login"), { attributes:true, attributeFilter:["hidden"] });
+</script>
+</body></html>

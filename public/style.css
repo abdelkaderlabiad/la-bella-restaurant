@@ -1,0 +1,655 @@
+
+:root{
+  --brown-900:#3d1407; --brown-700:#4b2920; --accent:#b76e32; --accent-dark:#8e4f20; --gold:#e8b66b;
+  --bg:#fffaf3; --bg-alt:#f2e7da; --border:#ead8c6; --text:#333; --muted:#666;
+  --ok-bg:#e6f5e9; --ok:#205b2c; --err-bg:#fde8e7; --err:#a61b1b; --danger:#b42318;
+  --radius:10px; --shadow:0 4px 12px rgba(0,0,0,.1);
+  --surface:#fff; --input-border:#ccc; --note-bg:#fff3cd; color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#17110e; --bg-alt:#211813; --surface:#2a201b; --border:#44342b; --text:#eadfd5; --muted:#b9aa9c;
+  --brown-700:#f0d9b5; --input-border:#5a483c; --note-bg:#4a3d12; --shadow:0 4px 12px rgba(0,0,0,.5);
+  --ok-bg:#1f3a27; --ok:#a6e3b4; --err-bg:#4a1f1d; --err:#ffb4ad; color-scheme:dark;
+}
+*{margin:0; padding:0; box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Clash Display","Cairo",Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6}
+[hidden],.hidden{display:none!important}
+/* Hidden label for screen readers. Never use left:-9999px: in right-to-left pages (Arabic) it creates a huge sideways scroll. */
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+button,a,input,select,textarea{font:inherit}
+button{cursor:pointer}
+section{padding:60px 7%}
+
+/* Header */
+header{position:sticky; top:0; z-index:20; direction:ltr; background:var(--brown-900); color:#fff; padding:12px 6%; display:flex; justify-content:space-between; align-items:center; gap:15px}
+.logo{display:flex; align-items:center; gap:10px; font-size:27px; font-weight:bold; color:var(--gold); text-decoration:none; white-space:nowrap}
+.logo-img{height:40px; width:auto; max-width:120px; object-fit:contain; border-radius:6px}
+.menu-panel{position:absolute; top:100%; right:0; width:min(300px,100%); background:var(--brown-900); padding:18px 6%; display:flex; flex-direction:column; gap:12px; box-shadow:0 12px 24px rgba(0,0,0,.35); border-radius:0 0 0 12px}
+.menu-panel a{padding:6px 0; font-size:17px}
+.menu-panel .admin-link{width:100%; text-align:center}
+:root[dir=rtl] .menu-panel{direction:rtl; text-align:right}
+:root[dir=rtl] .search-bar input{direction:rtl}
+.menu-toggle{background:transparent; border:0; padding:10px; display:flex; flex-direction:column; gap:5px; border-radius:6px}
+.menu-toggle span{width:26px; height:3px; background:#fff; border-radius:2px; transition:transform .3s ease,opacity .3s ease}
+.menu-toggle[aria-expanded=true] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.menu-toggle[aria-expanded=true] span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded=true] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+nav a{color:#fff; text-decoration:none; transition:color .3s ease}
+nav a:hover{color:var(--gold)}
+
+/* Buttons */
+.button,.admin-link{display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:5px; padding:12px 20px; text-decoration:none; transition:background-color .3s ease,transform .3s ease,box-shadow .3s ease}
+.button:hover,.admin-link:hover{background:var(--accent-dark); transform:translateY(-2px); box-shadow:0 5px 12px rgba(0,0,0,.15)}
+.button:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:none}
+.secondary{background:#555}
+.danger{background:var(--danger)}
+
+/* Typography & sections */
+.section-title{text-align:center; font-size:32px; color:var(--brown-700); margin-bottom:12px}
+.section-description{text-align:center; color:var(--muted); margin-bottom:30px}
+.about{text-align:center; max-width:800px; margin:auto}
+#reservation,#delivery,#adminSection{background:var(--bg-alt)}
+
+/* Hero */
+.hero{min-height:450px; background:linear-gradient(var(--hero-overlay,#0009),var(--hero-overlay,#0009)),url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80") center/cover; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; color:#fff; transition:background-image .3s ease}
+.hero h1{font-size:48px; margin-bottom:12px}
+.hero p{font-size:20px; margin-bottom:24px}
+
+/* Menu & drink cards */
+.menu-container{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px}
+.menu-card,.drink-card{background:var(--surface); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); transition:transform .35s ease,box-shadow .35s ease}
+.menu-card:hover,.drink-card:hover{transform:translateY(-8px); box-shadow:0 12px 25px rgba(0,0,0,.15)}
+.menu-card,.drink-card{cursor:pointer}
+.menu-card:focus-visible,.drink-card:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+.product-picker{background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:18px}
+.product-picker h3{color:var(--brown-700); margin-bottom:10px}
+.cart-group{color:var(--brown-700); margin-top:4px}
+
+/* Order confirmation popup & toast */
+.modal-backdrop{position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px}
+.modal{background:var(--surface); color:var(--text); border-radius:14px; width:min(420px,100%); max-height:92vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.5); text-align:center}
+.modal-image img{width:100%; height:200px; object-fit:cover; display:block}
+.modal-body{padding:20px}
+.modal-body h3{color:var(--brown-700); margin-bottom:6px}
+.modal-name{font-weight:bold; font-size:18px}
+.qty-row{display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0}
+.qty-row button{width:38px; height:38px; border-radius:50%; border:1px solid var(--accent); background:var(--surface); color:var(--brown-700); font-size:20px; line-height:1}
+.qty-row button:hover{background:var(--accent); color:#fff}
+.qty-row strong{min-width:30px; font-size:20px}
+.modal-actions{display:flex; gap:10px; margin-top:16px}
+.modal-actions .button{flex:1; padding:12px 10px}
+.toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:110; display:flex; align-items:center; gap:14px; max-width:calc(100% - 24px); background:var(--brown-900); color:#fff; padding:12px 16px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast button{background:var(--gold); color:var(--brown-900); border:0; border-radius:6px; padding:6px 10px; font-weight:bold; white-space:nowrap}
+.menu-card img,.drink-card img{width:100%; height:210px; object-fit:cover; transition:transform .45s ease}
+.menu-card:hover img,.drink-card:hover img{transform:scale(1.05)}
+.menu-info,.drink-info{padding:18px}
+.menu-info h3,.drink-info h3{color:var(--brown-700); margin-bottom:8px}
+.price,.drink-price{display:block; color:var(--accent); font-weight:bold; font-size:19px; margin-top:10px}
+.availability{display:inline-block; padding:4px 9px; margin-top:10px; border-radius:5px; font-size:13px}
+.available,.success{background:var(--ok-bg); color:var(--ok)}
+.unavailable,.error{background:var(--err-bg); color:var(--err)}
+.unavailable-card{opacity:.8}
+.empty-menu{text-align:center; grid-column:1/-1; background:var(--surface); padding:25px; border-radius:8px}
+.drink-categories{display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin-bottom:28px}
+.drink-filter,.meal-filter{border:1px solid var(--accent); background:var(--surface); color:var(--brown-700); padding:9px 14px; border-radius:22px}
+.drink-filter.active,.drink-filter:hover,.meal-filter.active,.meal-filter:hover{background:var(--accent); color:#fff}
+/* ===== Buttons: outlined pill, the fill grows from the centre on hover (colours follow the site's accent) ===== */
+:root{--btn:var(--accent); --btn-ink:#fff}
+:root[data-theme="dark"]{--btn:var(--gold); --btn-ink:#212121}
+.hero .button,.menu-panel .admin-link{--btn:var(--gold); --btn-ink:#212121}
+.button.secondary{--btn:var(--brown-700); --btn-ink:var(--surface)}
+.button,.admin-link,.drink-filter,.meal-filter{position:relative; isolation:isolate; overflow:hidden; background:transparent; color:var(--btn); border:2px solid var(--btn); border-radius:34px; font-weight:600; transition:all .3s cubic-bezier(.23,1,.32,1)}
+.drink-filter,.meal-filter{padding:8px 16px}
+.button::before,.admin-link::before,.drink-filter::before,.meal-filter::before{content:""; position:absolute; inset:0; margin:auto; width:140%; aspect-ratio:1; border-radius:50%; scale:0; z-index:-1; background:var(--btn); transition:scale .6s cubic-bezier(.23,1,.32,1)}
+.drink-filter.active,.meal-filter.active{background:var(--btn); color:var(--btn-ink)}
+@media(hover:hover){
+  .button:hover,.admin-link:hover,.drink-filter:hover,.meal-filter:hover{background:transparent; color:var(--btn-ink); transform:none; scale:1.1; box-shadow:0 0 20px color-mix(in srgb,var(--btn) 40%,transparent)}
+  .drink-filter.active:hover,.meal-filter.active:hover{background:var(--btn)}
+  .button:hover::before,.admin-link:hover::before,.drink-filter:hover::before,.meal-filter:hover::before{scale:1}
+  .button:disabled:hover{color:var(--btn); scale:1; box-shadow:none}
+  .button:disabled:hover::before{scale:0}
+}
+.button:active,.admin-link:active,.drink-filter:active,.meal-filter:active{scale:1}
+@media(prefers-reduced-motion:reduce){.button:hover,.admin-link:hover,.drink-filter:hover,.meal-filter:hover{scale:1}}
+/* ===== Theme switch: sun / moon ===== */
+.tsw{position:relative; display:inline-block; width:60px; height:34px; flex:none; direction:ltr; align-self:center}
+.tsw input{position:absolute; opacity:0; width:0; height:0}
+.tsw input:focus-visible+.sl{outline:2px solid var(--gold); outline-offset:3px}
+.tsw .sl{position:absolute; inset:0; z-index:0; overflow:hidden; cursor:pointer; background:#2196f3; border-radius:34px; transition:.4s}
+.tsw input:checked+.sl{background:#000}
+.tsw .sm{position:absolute; left:4px; bottom:4px; width:26px; height:26px; border-radius:50%; background:#ff0; transition:.4s}
+.tsw input:checked+.sl .sm{translate:26px 0; background:#fff}
+.tsw.spin input:checked+.sl .sm{animation:tsw-spin .6s ease-in-out both}
+.tsw .md{position:absolute; opacity:0; transition:.4s; fill:gray; z-index:4}
+.tsw input:checked+.sl .md{opacity:1}
+.tsw .m1{left:10px; top:3px; width:6px; height:6px}.tsw .m2{left:2px; top:10px; width:10px; height:10px}.tsw .m3{left:16px; top:18px; width:3px; height:3px}
+.tsw .ry{position:absolute; z-index:-1; fill:#fff; opacity:.1}
+.tsw .r1{left:-8px; top:-8px; width:43px; height:43px}.tsw .r2{left:-50%; top:-50%; width:55px; height:55px}.tsw .r3{left:-18px; top:-18px; width:60px; height:60px}
+.tsw .cl{position:absolute; animation:tsw-cloud 6s infinite}
+.tsw .cd{fill:#ccc; animation-delay:1s}.tsw .cf{fill:#eee}
+.tsw .c1{left:30px; top:15px; width:40px}.tsw .c2{left:44px; top:10px; width:20px}.tsw .c3{left:18px; top:24px; width:30px}
+.tsw .c4{left:36px; top:18px; width:40px}.tsw .c5{left:48px; top:14px; width:20px}.tsw .c6{left:22px; top:26px; width:30px}
+.tsw .sts{position:absolute; inset:0; transform:translateY(-32px); opacity:0; transition:.4s}
+.tsw input:checked+.sl .sts{transform:none; opacity:1}
+.tsw .st{position:absolute; fill:#fff; animation:tsw-twinkle 2s infinite}
+.tsw .s1{width:20px; top:2px; left:3px; animation-delay:.3s}.tsw .s2{width:6px; top:16px; left:3px}.tsw .s3{width:12px; top:20px; left:10px; animation-delay:.6s}.tsw .s4{width:18px; top:0; left:18px; animation-delay:1.3s}
+@keyframes tsw-spin{from{rotate:0deg}to{rotate:360deg}}
+@keyframes tsw-cloud{0%,100%{transform:translateX(0)}40%{transform:translateX(4px)}80%{transform:translateX(-4px)}}
+@keyframes tsw-twinkle{0%,100%{transform:scale(1)}40%{transform:scale(1.2)}80%{transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.tsw *{animation:none!important}.tsw .sl,.tsw .sm,.tsw .md,.tsw .sts{transition:.4s!important}}
+:root{--field:#f3f3f3}
+:root[data-theme="dark"]{--field:#352a23}
+/* ===== Fields: soft grey, accent border + glow on hover/focus (Uiverse / reglobby style) ===== */
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not(.lang-select),textarea):not(.search-bar input){border:2px solid transparent; background:var(--field); border-radius:10px; transition:all .5s}
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not(.lang-select),textarea):not(.search-bar input):is(:hover,:focus){border-color:var(--accent); box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 20%,transparent); background:var(--surface); outline:none}
+
+/* Forms & panels */
+.reservation-container,.delivery-container,.admin-login,.admin-dashboard{max-width:850px; margin:auto; background:var(--surface); padding:30px; border-radius:var(--radius); box-shadow:0 5px 20px rgba(0,0,0,.1)}
+.form-group{margin-bottom:18px}
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+label{display:block; font-weight:bold; margin-bottom:7px}
+input,select,textarea{width:100%; padding:12px; border:1px solid var(--input-border); border-radius:5px; background:var(--surface); color:var(--text)}
+textarea{resize:vertical}
+:is(input,select,textarea,button,a):focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.submit-button{width:100%; margin-top:10px}
+.message{padding:15px; border-radius:5px; margin-top:15px; overflow-wrap:anywhere}
+#confirmation{display:none}
+.delivery-notice,.gps-box,.delivery-summary,.admin-form{background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:20px; margin-bottom:22px}
+.delivery-notice h3,.gps-box h3,.delivery-summary h3,.admin-form h3,.admin-dashboard h2{color:var(--brown-700); margin-bottom:8px}
+.gps-status{margin-top:12px; overflow-wrap:anywhere}
+.map-button{margin-top:12px}
+.cart-list,.admin-menu-list{display:grid; gap:12px; margin:15px 0}
+.cart-item,.admin-item{border:1px solid var(--input-border); border-radius:7px; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px}
+.cart-item button,.admin-item-actions button{border:0; border-radius:4px; color:#fff; padding:7px 11px; transition:transform .3s ease,box-shadow .3s ease}
+.admin-item-actions button:hover{transform:translateY(-2px); box-shadow:0 5px 12px rgba(0,0,0,.15)}
+.cart-item button,.delete-button{background:var(--danger)}
+.edit-button{background:#1769aa}
+.toggle-button{background:#498447}
+.admin-item{align-items:flex-start}
+.admin-item img{width:90px; height:90px; object-fit:cover; border-radius:5px}
+.admin-item-content{flex:1; min-width:0}
+.admin-item-content p{overflow-wrap:anywhere}
+.admin-item-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
+.admin-actions{display:flex; flex-wrap:wrap; gap:10px; margin:20px 0}
+.admin-note{background:var(--note-bg); padding:12px; margin-bottom:18px; border-radius:5px}
+.hero-image-preview{display:block; width:100%; max-width:500px; max-height:260px; object-fit:cover; border-radius:8px; margin:15px 0; border:2px solid var(--border)}
+.hero-image-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:15px}
+.hero-image-actions .button{flex:1; min-width:150px}
+.hero-image-help{color:var(--muted); font-size:14px; margin-top:8px}
+.hint-error{color:var(--err); font-weight:bold}
+.hours-days{display:grid; gap:12px; margin:14px 0}
+.hours-day{border:1px solid var(--input-border); border-radius:8px; padding:12px; background:var(--surface)}
+.hours-day-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+.hours-day-name{display:flex; align-items:center; gap:8px; margin:0}
+.hours-day-name input{width:auto}
+.hours-copy{background:transparent; border:1px solid var(--accent); color:var(--brown-700); border-radius:5px; padding:4px 10px; font-size:13px}
+.hours-copy:hover{background:var(--accent); color:#fff}
+.hours-times{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.hours-times label{font-size:13px; margin-bottom:4px}
+.hours-day.is-closed .hours-times{opacity:.5}
+@media(max-width:550px){.hours-times{grid-template-columns:1fr 1fr}}
+
+/* Phase 1 additions */
+.menu-tools{max-width:600px; margin:0 auto 10px}
+.search-bar{flex:1; min-width:0; max-width:520px}
+.search-bar input{padding:7px 14px; border:2px solid transparent; border-radius:22px; outline:none; transition:all .5s}
+.search-bar input:is(:hover,:focus){border-color:var(--gold); box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 20%,transparent)}
+.search-bar-inner{max-width:700px; margin:auto; position:relative}
+/* ===== Side menu: list rows with hover/focus highlight, side indicator, and the other rows blur when one is hovered (Uiverse / HetPatel69 style) ===== */
+.menu-panel{gap:0}
+.menu-panel :is(a,.admin-link){position:relative; display:flex; align-items:center; gap:5px; width:100%; padding:10px 14px; border:0; border-radius:6px; background:transparent; color:#fff; font-size:17px; font-weight:inherit; text-align:start; cursor:pointer; box-shadow:none; scale:1; overflow:visible; transition:all .3s}
+.menu-panel :is(a,.admin-link)::before{content:""; position:absolute; top:5px; bottom:auto; inset-inline-start:-10px; inset-inline-end:auto; width:5px; height:80%; margin:0; aspect-ratio:auto; border-radius:5px; background:var(--gold); opacity:0; scale:1; z-index:auto; transition:opacity .3s}
+.menu-panel :is(a,.admin-link):hover:not(:active){background:rgba(255,255,255,.12); color:#fff; scale:1; box-shadow:none}
+.menu-panel :is(a,.admin-link):is(:focus,:active){background:rgba(255,255,255,.07); color:#fff; scale:1; box-shadow:none; outline:none}
+.menu-panel :is(a,.admin-link):is(:focus,:active)::before{opacity:1}
+.menu-panel>.tsw{align-self:flex-start; margin:8px 14px; transition:filter .3s,transform .3s}
+@media(hover:hover){.menu-panel:hover>:not(:hover){filter:blur(1px); transform:scale(.95)}}
+/* ===== Language button: shimmer sweep + corner brackets that grow on hover (Uiverse / tirth_5172 style) ===== */
+.lang-fx{position:relative; display:inline-flex; flex:none; isolation:isolate; overflow:hidden; border-radius:8px}
+.lang-fx .lang-select{border-color:transparent; border-radius:8px}
+.lang-fx .lang-select:focus-visible{outline:none}
+.lang-fx:has(.lang-select:focus-visible){outline:2px solid #fff; outline-offset:4px}
+.lang-fx i{position:absolute; display:block; pointer-events:none}
+.lang-fx .fx-shine{left:-75%; top:0; width:50%; height:100%; background:rgba(255,255,255,.2); transform:rotate(12deg); filter:blur(8px); transition:all 1s ease-in-out; z-index:1}
+.lang-fx .fx-c{width:50%; border:0 solid var(--gold); filter:drop-shadow(0 0 3px rgba(232,182,107,.6)); transition:all .3s; z-index:2}
+.lang-fx .tl{top:0; left:0; height:20%; border-left-width:2px; border-top-width:2px; border-top-left-radius:8px}
+.lang-fx .tr{top:0; right:0; height:60%; border-right-width:2px; border-top-width:2px; border-top-right-radius:8px}
+.lang-fx .bl{bottom:0; left:0; height:60%; border-left-width:2px; border-bottom-width:2px; border-bottom-left-radius:8px}
+.lang-fx .br{bottom:0; right:0; height:20%; border-right-width:2px; border-bottom-width:2px; border-bottom-right-radius:8px}
+.lang-fx:focus-within .fx-shine{left:125%}
+.lang-fx:focus-within :is(.tr,.bl){height:90%}
+@media(hover:hover){.lang-fx:hover .fx-shine{left:125%} .lang-fx:hover :is(.tr,.bl){height:90%}}
+.search-results{position:absolute; top:calc(100% + 6px); left:0; right:0; max-height:70vh; overflow-y:auto; background:var(--surface); color:var(--text); border-radius:12px; box-shadow:0 14px 34px rgba(0,0,0,.4); padding:6px; z-index:30}
+:root[dir=rtl] .search-results{direction:rtl; text-align:right}
+.search-item{display:flex; align-items:center; gap:12px; width:100%; padding:8px 10px; border:0; border-radius:8px; background:transparent; color:inherit; text-align:start}
+.search-item:hover,.search-item.active{background:var(--bg-alt)}
+.search-item img{width:48px; height:48px; flex:none; object-fit:cover; border-radius:7px; background:var(--bg-alt)}
+.search-item .si-text{flex:1; min-width:0}
+.search-item strong{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--brown-700)}
+.search-item small{color:var(--muted)}
+.search-item .si-price{flex:none; color:var(--accent); font-weight:bold; white-space:nowrap}
+.search-empty{padding:16px; text-align:center; color:var(--muted)}
+.product-flash{animation:productFlash 1.8s ease}
+@keyframes productFlash{0%,65%{box-shadow:0 0 0 4px var(--accent),0 12px 25px rgba(0,0,0,.2)}100%{box-shadow:var(--shadow)}}
+.search-summary{margin-top:2px; font-size:12px; color:#e8d9c8}
+.search-summary:empty{display:none}
+section{scroll-margin-top:80px}
+.header-actions{display:flex; align-items:center; gap:6px; flex:none}
+/* Windows browsers draw flag emojis as letters; this font (used only for flag characters) fixes that. */
+@font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.10/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
+.lang-select{font-family:"Twemoji Country Flags","Cairo",Arial,sans-serif; width:auto; padding:7px 8px; border:1px solid rgba(255,255,255,.4); border-radius:6px; background:rgba(255,255,255,.12); color:#fff; font-weight:bold; cursor:pointer}
+.lang-select option{background:var(--surface); color:var(--text)}
+/* ===== Language menu: list with side indicator (Uiverse.io by reglobby). Colors follow the builder's header color (--brown-900) and logo color (--gold) ===== */
+.input {
+  display: flex;
+  flex-direction: column;
+  width: 200px;
+  background-color: var(--brown-900);
+  justify-content: center;
+  border-radius: 5px
+}
+
+.value {
+  background-color: transparent;
+  border: none;
+  padding: 10px;
+  color: white;
+  display: flex;
+  position: relative;
+  gap: 5px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.value:not(:active):hover,
+.value:focus {
+  background-color: rgba(255,255,255,.12);
+}
+
+.value:focus,
+.value:active {
+  background-color: rgba(255,255,255,.07);
+  outline: none;
+}
+
+.value::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -10px;
+  width: 5px;
+  height: 80%;
+  background-color: var(--gold);
+  border-radius: 5px;
+  opacity: 0;
+}
+
+.value:focus::before,
+.value:active::before {
+  opacity: 1;
+}
+
+.value svg {
+  width: 15px
+}
+/* Placement of the language list under the header button (header is always dir=ltr) */
+.lang-wrap{position:relative; flex:none}
+.lang-select{display:inline-flex; align-items:center; gap:6px; line-height:normal}
+.lang-caret{width:10px; height:10px; flex:none; transition:transform .2s}
+.lang-select[aria-expanded=true] .lang-caret{transform:rotate(180deg)}
+.lang-menu{border:1px solid rgba(255,255,255,.15); position:absolute; top:calc(100% + 10px); right:0; z-index:40; box-shadow:0 14px 34px rgba(0,0,0,.45); animation:langMenuIn .15s ease-out}
+.lang-menu .value{align-items:center; font-family:"Twemoji Country Flags","Cairo",Arial,sans-serif; font-size:15px; text-align:start}
+.lang-menu .value[aria-selected=true]{font-weight:bold}
+.lang-menu .value[aria-selected=true]::before{opacity:1}
+@keyframes langMenuIn{from{opacity:0; transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.lang-menu{animation:none}}
+[dir=rtl] :is(input[type=email],input[type=tel],input[type=url],input[type=password]){direction:ltr; text-align:right}
+.message a{color:inherit; font-weight:bold}
+.badge{display:inline-block; background:var(--gold); color:var(--brown-900); font-size:13px; font-weight:bold; padding:3px 9px; border-radius:5px; margin-bottom:8px}
+.open-status{background:rgba(0,0,0,.45); padding:6px 16px; border-radius:20px; font-weight:bold; margin-bottom:20px}
+.promo-row{display:flex; gap:10px}
+.promo-row .button{white-space:nowrap}
+
+/* Social & footer */
+.social-container{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,230px)); justify-content:center; gap:15px; max-width:1000px; margin:auto}
+.social-card{background:var(--surface); padding:25px 12px; text-align:center; text-decoration:none; color:var(--brown-700); border-radius:9px; box-shadow:var(--shadow); overflow-wrap:anywhere}
+.social-card span{font-size:30px}
+.social-card h3{margin:7px 0}
+footer{background:#241a17; color:#fff; text-align:center; padding:25px}
+footer p{margin:5px}
+
+/* Responsive */
+@media(max-width:800px){
+  .menu-container{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1{font-size:38px}
+  .logo{font-size:22px}
+}
+@media(max-width:550px){
+  .menu-container,.form-row{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+  section{padding:42px 5%}
+  .reservation-container,.delivery-container,.admin-login,.admin-dashboard{padding:18px}
+  .admin-item{flex-direction:column}
+  .admin-item img{width:100%; height:170px}
+  .admin-actions .button{width:100%; text-align:center}
+  .hero-image-actions{flex-direction:column}
+  .hero-image-actions .button{width:100%}
+}
+/* Phones: logo + language + menu on the first row, the search bar gets its own full-width row */
+@media(max-width:700px){
+  header{flex-wrap:wrap; gap:8px 12px}
+  .logo{order:1}
+  .header-actions{order:2; margin-left:auto}
+  .search-bar{order:3; flex:1 1 100%; max-width:none}
+  .search-summary{display:none}
+  .search-results{max-height:min(45vh,320px)}
+  section{scroll-margin-top:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important; scroll-behavior:auto!important}
+  .menu-card:hover,.drink-card:hover,.button:hover,.admin-link:hover,.admin-item-actions button:hover,.menu-card:hover img,.drink-card:hover img{transform:none}
+  .product-flash{animation:none}
+}
+
+/* ===== Rich visual layer: cinematic hero, layered depth, image-led cards, gold detailing. Brand colours still follow SITE_CONFIG. ===== */
+:root{--font-display:"Boska","Cairo",Georgia,serif; --lift:0 1px 2px rgba(60,30,10,.06),0 14px 34px -14px rgba(60,30,10,.28)}
+.hero h1,.section-title,.menu-info h3,.drink-info h3,.modal-body h3,.logo,.social-card h3{font-family:var(--font-display)}
+section{padding:92px 7%}
+@media(max-width:550px){section{padding:56px 5%}}
+
+/* Header: smoked glass with a gold hairline */
+header{background:color-mix(in srgb,var(--brown-900) 90%,transparent); backdrop-filter:blur(14px) saturate(1.2); border-bottom:1px solid color-mix(in srgb,var(--gold) 28%,transparent)}
+.logo{font-size:30px; font-weight:700; letter-spacing:.02em}
+
+/* Hero: vignette, warm tint, soft fade into the page, one staged entrance */
+.hero{position:relative; min-height:clamp(560px,86vh,780px); padding:110px 7% 150px}
+.hero::before{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%,transparent 25%,rgba(20,8,2,.6) 100%),linear-gradient(180deg,color-mix(in srgb,var(--brown-900) 35%,transparent),color-mix(in srgb,var(--brown-900) 70%,transparent))}
+.hero::after{content:""; position:absolute; left:0; right:0; bottom:0; height:140px; background:linear-gradient(to bottom,transparent,var(--bg))}
+.hero>*{position:relative; z-index:1; animation:heroIn .9s cubic-bezier(.22,1,.36,1) both}
+.hero>*:nth-child(2){animation-delay:.12s}.hero>*:nth-child(3){animation-delay:.24s}.hero>*:nth-child(4){animation-delay:.36s}
+@keyframes heroIn{from{opacity:0; transform:translateY(22px)}}
+@media(prefers-reduced-motion:reduce){.hero>*{animation:none}}
+.hero h1{font-size:clamp(46px,7.4vw,96px); font-weight:500; line-height:1.02; letter-spacing:-.01em; text-shadow:0 4px 34px rgba(0,0,0,.5); max-width:14ch}
+.hero h1::before{content:""; display:block; width:130px; height:1px; margin:0 auto 26px; background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero p{font-size:clamp(18px,2vw,23px); color:#f4e6d0; max-width:40ch; text-shadow:0 2px 16px rgba(0,0,0,.5); margin-bottom:28px}
+.open-status{background:rgba(20,8,2,.4); backdrop-filter:blur(8px); border:1px solid color-mix(in srgb,var(--gold) 45%,transparent); color:#f4e6d0}
+
+/* Section headings with a gold rule */
+.section-title{font-size:clamp(34px,4vw,54px); font-weight:500; line-height:1.1; letter-spacing:-.005em}
+.section-title::after{content:""; display:block; width:84px; height:2px; margin:18px auto 0; background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.section-description{font-size:18px; max-width:54ch; margin:0 auto 42px}
+#reservation,#delivery{background:linear-gradient(180deg,var(--bg-alt),var(--bg))}
+
+/* About: the one dark, glowing band */
+#about{background:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 55%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 50%),var(--brown-900); color:#ecdcc4}
+#about .section-title{color:var(--gold)}
+#about .section-title::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.about p{font-size:19px; line-height:1.85; max-width:62ch; margin-inline:auto}
+
+/* Cards: tall image, shaded foot, price tag on the photo */
+.menu-container{max-width:1240px; margin-inline:auto; gap:30px}
+.menu-card,.drink-card{position:relative; border-radius:18px; box-shadow:var(--lift)}
+.menu-card:hover,.drink-card:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 26px 48px -18px color-mix(in srgb,var(--accent) 55%,rgba(40,15,5,.6))}
+.menu-card img,.drink-card img{height:260px}
+.menu-card::before,.drink-card::before{content:""; position:absolute; top:0; left:0; right:0; height:260px; background:linear-gradient(to top,rgba(30,12,4,.6),transparent 55%); pointer-events:none}
+:is(.menu-card,.drink-card) :is(.price,.drink-price){position:absolute; top:16px; inset-inline-end:16px; margin:0; padding:6px 14px; border-radius:999px; background:color-mix(in srgb,var(--brown-900) 88%,transparent); backdrop-filter:blur(6px); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent); color:var(--gold); font-size:16px}
+:is(.menu-card,.drink-card) .badge{position:absolute; top:16px; inset-inline-start:16px; margin:0; z-index:2; box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.menu-info,.drink-info{padding:22px 24px 24px}
+.menu-info h3,.drink-info h3{font-size:24px; font-weight:500; line-height:1.2}
+.unavailable-card{filter:grayscale(.5)}
+
+/* Panels, social, footer */
+.reservation-container,.delivery-container,.admin-login,.admin-dashboard{border-radius:20px; padding:40px; box-shadow:inset 0 3px 0 var(--accent),0 26px 60px -26px rgba(60,30,10,.35)}
+@media(max-width:550px){.reservation-container,.delivery-container,.admin-login,.admin-dashboard{padding:20px}}
+.social-card{border-radius:16px; box-shadow:var(--lift); transition:transform .3s ease,box-shadow .3s ease}
+.social-card:hover{transform:translateY(-4px); box-shadow:0 0 0 1px var(--accent),0 20px 36px -16px rgba(60,30,10,.4)}
+footer{background:linear-gradient(180deg,#241a17,#130c09); border-top:1px solid color-mix(in srgb,var(--gold) 30%,transparent); padding:44px 7%; color:rgba(255,255,255,.75)}
+
+/* ===== Main menu motion: panel unfolds from the burger, items cascade in, gold line draws, graceful close ===== */
+.menu-panel{width:min(320px,100%); padding:20px 22px 24px; border-left:1px solid color-mix(in srgb,var(--gold) 25%,transparent); border-radius:0 0 0 20px; background:linear-gradient(160deg,color-mix(in srgb,var(--brown-900) 94%,var(--accent)),var(--brown-900)); transform-origin:100% 0}
+.menu-panel:not([hidden]){animation:menuIn .5s cubic-bezier(.22,1,.36,1) backwards}
+.menu-panel:not([hidden])>*{animation:menuItemIn .55s cubic-bezier(.22,1,.36,1) backwards}
+.menu-panel::after{content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); transform-origin:100% 50%}
+.menu-panel:not([hidden])::after{animation:menuLine .8s .1s cubic-bezier(.22,1,.36,1) backwards}
+.menu-panel>:nth-child(1){animation-delay:0.10s}.menu-panel>:nth-child(2){animation-delay:0.15s}.menu-panel>:nth-child(3){animation-delay:0.20s}.menu-panel>:nth-child(4){animation-delay:0.25s}.menu-panel>:nth-child(5){animation-delay:0.30s}.menu-panel>:nth-child(6){animation-delay:0.35s}.menu-panel>:nth-child(7){animation-delay:0.40s}.menu-panel>:nth-child(8){animation-delay:0.45s}.menu-panel>:nth-child(9){animation-delay:0.50s}
+.menu-panel.closing{animation:menuOut .28s cubic-bezier(.5,0,1,.6) forwards; pointer-events:none}
+.menu-panel.closing>*{animation:none}
+@keyframes menuIn{from{opacity:0; transform:translateY(-16px) scale(.94); filter:blur(6px)}}
+@keyframes menuOut{to{opacity:0; transform:translateY(-12px) scale(.96); filter:blur(4px)}}
+@keyframes menuItemIn{from{opacity:0; transform:translateX(28px)}}
+@keyframes menuLine{from{transform:scaleX(0)}}
+.menu-panel :is(a,.admin-link):hover:not(:active){padding-inline-start:22px; color:var(--gold)}
+.menu-toggle span{transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .25s ease,background-color .25s ease}
+.menu-toggle:hover span,.menu-toggle[aria-expanded=true] span{background:var(--gold)}
+@media(prefers-reduced-motion:reduce){.menu-panel,.menu-panel>*,.menu-panel::after{animation:none!important}}
+
+/* ===== Motion: header reacts to scroll, nav panel unfolds, content reveals as it enters view ===== */
+header{transition:padding .35s ease,box-shadow .35s ease}
+.logo{transition:font-size .35s ease}
+header.is-scrolled{padding-block:7px; box-shadow:0 12px 32px -12px rgba(0,0,0,.55)}
+header.is-scrolled .logo{font-size:25px}
+@media(max-width:800px){.logo{font-size:24px}header.is-scrolled .logo{font-size:21px}}
+.menu-panel:not([hidden]){transform-origin:top right; animation:menuDrop .38s cubic-bezier(.22,1,.36,1) backwards}
+.menu-panel:not([hidden])>*{animation:menuItem .5s cubic-bezier(.22,1,.36,1) backwards}
+.menu-panel>:nth-child(1){animation-delay:0.04s}.menu-panel>:nth-child(2){animation-delay:0.08s}.menu-panel>:nth-child(3){animation-delay:0.12s}.menu-panel>:nth-child(4){animation-delay:0.16s}.menu-panel>:nth-child(5){animation-delay:0.20s}.menu-panel>:nth-child(6){animation-delay:0.24s}.menu-panel>:nth-child(7){animation-delay:0.28s}.menu-panel>:nth-child(8){animation-delay:0.32s}.menu-panel>:nth-child(9){animation-delay:0.36s}
+@keyframes menuDrop{from{opacity:0; transform:translateY(-14px) scale(.97)}}
+@keyframes menuItem{from{opacity:0; translate:0 -10px}}
+@media(prefers-reduced-motion:reduce){.menu-panel,.menu-panel>*{animation:none!important}}
+.rv-on :is(.section-title,.section-description,.drink-categories,.menu-card,.drink-card,.social-card,.reservation-container,.delivery-container,.about p){transition:opacity .9s cubic-bezier(.22,1,.36,1) var(--rv-d,0ms),translate .9s cubic-bezier(.22,1,.36,1) var(--rv-d,0ms),transform .35s ease,box-shadow .35s ease}
+.rv-on :is(.section-title,.section-description,.drink-categories,.menu-card,.drink-card,.social-card,.reservation-container,.delivery-container,.about p):not(.rv-in){opacity:0; translate:0 44px}
+.rv-on :is(.menu-card,.drink-card) img{transition:transform .45s ease,scale 1.3s cubic-bezier(.22,1,.36,1) var(--rv-d,0ms)}
+.rv-on :is(.menu-card,.drink-card):not(.rv-in) img{scale:1.14}
+.rv-on .section-title::after{transform:scaleX(0); transition:transform 1s cubic-bezier(.22,1,.36,1) .3s}
+.rv-on .section-title.rv-in::after{transform:scaleX(1)}
+
+/* ===== Liquid glass theme: translucent layers, blur + saturation, specular edges, drifting colour behind ===== */
+:root{--g-hi:rgba(255,255,255,.62); --g-lo:rgba(255,255,255,.2); --g-brd:rgba(255,255,255,.7); --g-soft:rgba(255,255,255,.34); --fld:rgba(255,255,255,.5); --g-shine:.4; --g-blob:rgba(255,255,255,.7); --muted:#5a534b;
+  --g-edge:inset 1px 1px 0 rgba(255,255,255,.85),inset -1px -1px 0 rgba(255,255,255,.25),inset 0 0 28px rgba(255,255,255,.22);
+  --g-drop:0 24px 48px -20px rgba(70,32,8,.38),0 3px 8px rgba(70,32,8,.08)}
+:root[data-theme="dark"]{--g-hi:rgba(255,255,255,.13); --g-lo:rgba(255,255,255,.035); --g-brd:rgba(255,255,255,.2); --g-soft:rgba(255,255,255,.06); --fld:rgba(255,255,255,.07); --g-shine:.14; --g-blob:rgba(255,255,255,.04);
+  --g-edge:inset 1px 1px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(255,255,255,.06),inset 0 0 28px rgba(255,255,255,.04);
+  --g-drop:0 24px 48px -20px rgba(0,0,0,.7),0 3px 8px rgba(0,0,0,.3)}
+
+/* Colour field the glass refracts */
+body::before{content:""; position:fixed; inset:-12%; z-index:-1; pointer-events:none; animation:meshDrift 30s ease-in-out infinite alternate;
+  background:radial-gradient(40vmax 40vmax at 12% 18%,color-mix(in srgb,var(--accent) 46%,transparent),transparent 70%),radial-gradient(38vmax 38vmax at 88% 30%,color-mix(in srgb,var(--gold) 55%,transparent),transparent 70%),radial-gradient(46vmax 46vmax at 62% 92%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%),radial-gradient(30vmax 30vmax at 30% 70%,var(--g-blob),transparent 70%)}
+:root[data-theme="dark"] body::before{opacity:.6}
+@keyframes meshDrift{to{transform:translate3d(4%,-3%,0) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+#reservation,#delivery,#adminSection,#about{background:none}
+.hero::after{display:none}
+
+/* Floating glass header and menus */
+header{top:12px; margin:12px auto 0; width:calc(100% - 28px); max-width:1240px; padding:10px 22px; border-radius:30px; border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(24px) saturate(1.9);
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.04)),color-mix(in srgb,var(--brown-900) 58%,transparent);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset 0 0 24px rgba(255,255,255,.08),0 18px 40px -18px rgba(30,10,2,.6)}
+header.is-scrolled{box-shadow:inset 1px 1px 0 rgba(255,255,255,.45),inset 0 0 24px rgba(255,255,255,.08),0 22px 44px -14px rgba(30,10,2,.75)}
+.search-bar input{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:999px}
+.search-bar input::placeholder{color:rgba(255,255,255,.72)}
+.menu-panel{top:calc(100% + 10px); border-radius:26px; width:min(320px,100%); border:1px solid rgba(255,255,255,.2); background:color-mix(in srgb,var(--brown-900) 90%,transparent); box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),0 24px 48px -16px rgba(0,0,0,.6)}
+.input.lang-menu{border-radius:20px}
+.search-results{border-radius:22px; background:color-mix(in srgb,var(--surface) 92%,transparent); border:1px solid var(--g-brd)}
+
+/* Hero as a glass-framed window */
+.hero{margin:10px 14px 0; border-radius:40px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 40px 80px -30px rgba(40,15,5,.55)}
+.open-status{background:rgba(255,255,255,.14); backdrop-filter:blur(14px) saturate(1.6); border:1px solid rgba(255,255,255,.4); box-shadow:inset 1px 1px 0 rgba(255,255,255,.5)}
+.hero .button{background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.5)}
+
+/* Glass surfaces */
+.menu-card,.drink-card,.social-card,.about,.reservation-container,.delivery-container,.admin-login,.admin-dashboard,.empty-menu{background:linear-gradient(135deg,var(--g-hi),var(--g-lo)); backdrop-filter:blur(22px) saturate(1.8); -webkit-backdrop-filter:blur(22px) saturate(1.8); border:1px solid var(--g-brd); box-shadow:var(--g-edge),var(--g-drop)}
+.menu-card,.drink-card{border-radius:28px}
+.social-card{border-radius:26px}
+.about,.reservation-container,.delivery-container,.admin-login,.admin-dashboard{border-radius:36px}
+.about{position:relative; padding:56px clamp(24px,5vw,64px)}
+#about{color:var(--text)}
+#about .section-title{color:var(--brown-700)}
+#about .section-title::after{background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.menu-card:hover,.drink-card:hover,.social-card:hover{background:linear-gradient(135deg,var(--g-hi),var(--g-hi)); box-shadow:var(--g-edge),0 32px 56px -18px rgba(70,32,8,.5)}
+.menu-card::after,.drink-card::after,.social-card::after,.about::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .35s; background:radial-gradient(260px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,var(--g-shine)),transparent 62%)}
+:is(.menu-card,.drink-card,.social-card,.about):hover::after{opacity:1}
+.delivery-notice,.gps-box,.delivery-summary,.admin-form,.product-picker,.cart-item,.admin-item,.hours-day{background:var(--g-soft); border:1px solid var(--g-brd); border-radius:22px; box-shadow:var(--g-edge)}
+.cart-item,.admin-item,.hours-day{border-radius:18px}
+
+/* Glass capsules: buttons and filter chips keep their fill animation */
+.button,.drink-filter,.meal-filter{backdrop-filter:blur(14px) saturate(1.6); border:1px solid var(--g-brd); box-shadow:var(--g-edge); color:var(--brown-700)}
+.button{background:color-mix(in srgb,var(--btn) 22%,rgba(255,255,255,.3))}
+.drink-filter,.meal-filter{background:var(--g-soft)}
+.hero .button{color:#fff}
+
+/* Fields */
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not(.lang-select),textarea):not(.search-bar input){background:var(--fld); border:1px solid var(--g-brd); border-radius:16px; backdrop-filter:blur(10px); box-shadow:inset 1px 1px 3px rgba(70,32,8,.1),inset 0 1px 0 rgba(255,255,255,.4); transition:border-color .25s,box-shadow .25s}
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select:not(.lang-select),textarea):not(.search-bar input):is(:hover,:focus){background:var(--fld); border-color:var(--accent); box-shadow:inset 1px 1px 3px rgba(70,32,8,.1),0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* Popups and footer */
+.modal-backdrop{background:rgba(25,10,3,.4); backdrop-filter:blur(12px) saturate(1.4)}
+.modal{border-radius:32px; background:color-mix(in srgb,var(--surface) 78%,transparent); backdrop-filter:blur(30px) saturate(1.8); border:1px solid var(--g-brd); box-shadow:var(--g-edge),0 40px 80px -20px rgba(0,0,0,.5)}
+.toast{border-radius:999px; background:color-mix(in srgb,var(--brown-900) 72%,transparent); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,.2)}
+footer{margin:0 14px 14px; border-radius:30px; background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),color-mix(in srgb,var(--brown-900) 72%,transparent); backdrop-filter:blur(22px) saturate(1.6); border:1px solid rgba(255,255,255,.2); box-shadow:inset 1px 1px 0 rgba(255,255,255,.3)}
+
+/* ===== Floating cart: glass button, flying thumbnail, catch bounce ===== */
+.cart-fab{position:fixed; inset-inline-end:22px; bottom:22px; z-index:90; width:66px; height:66px; border-radius:50%; display:grid; place-items:center; color:var(--gold); cursor:pointer; border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(18px) saturate(1.8); -webkit-backdrop-filter:blur(18px) saturate(1.8);
+  background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.05)),color-mix(in srgb,var(--brown-900) 68%,transparent);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset 0 0 22px rgba(255,255,255,.1),0 18px 36px -10px rgba(30,10,2,.65); transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.cart-fab:hover{transform:translateY(-3px) scale(1.06)}
+.cart-fab:active{transform:scale(.95)}
+.cart-fab::before{content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--gold); opacity:0; pointer-events:none}
+.cart-fab.catch{animation:fabCatch .65s cubic-bezier(.34,1.56,.64,1)}
+.cart-fab.catch::before{animation:fabRing .8s ease-out}
+.cart-fab-count{position:absolute; top:-4px; inset-inline-end:-4px; min-width:24px; height:24px; padding:0 6px; border-radius:12px; background:var(--gold); color:var(--brown-900); border:2px solid rgba(255,255,255,.65); font-size:13px; font-weight:700; line-height:20px; text-align:center; box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.cart-fab-count.pop{animation:badgePop .5s cubic-bezier(.34,1.56,.64,1)}
+.cart-flyer{position:fixed; left:0; top:0; width:76px; height:76px; z-index:200; border-radius:24px; overflow:hidden; pointer-events:none; will-change:transform; border:2px solid rgba(255,255,255,.75);
+  box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 28px color-mix(in srgb,var(--gold) 70%,transparent)}
+.cart-flyer img{width:100%; height:100%; object-fit:cover; display:block}
+.toast{bottom:98px}
+@keyframes fabCatch{0%{transform:scale(1)}35%{transform:scale(1.22) rotate(-8deg)}65%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes fabRing{from{opacity:.9; transform:scale(1)}to{opacity:0; transform:scale(1.9)}}
+@keyframes badgePop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cart-fab.catch,.cart-fab.catch::before,.cart-fab-count.pop{animation:none}}
+
+/* ===== Order list: red trash button and removal animation ===== */
+#cartList{gap:0}
+#cartList>*{margin-bottom:12px}
+#cartList>:last-child{margin-bottom:0}
+.cart-item .cart-remove{flex:none; width:42px; height:42px; padding:0; display:grid; place-items:center; border-radius:50%; cursor:pointer; color:var(--danger);
+  background:color-mix(in srgb,var(--danger) 10%,transparent); border:1px solid color-mix(in srgb,var(--danger) 32%,transparent); box-shadow:inset 1px 1px 0 rgba(255,255,255,.5);
+  transition:background .2s,color .2s,transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+.cart-item .cart-remove:hover{background:var(--danger); color:#fff; transform:scale(1.08); box-shadow:0 8px 18px -6px color-mix(in srgb,var(--danger) 70%,transparent)}
+.cart-item .cart-remove:active{transform:scale(.92)}
+.cart-item .cart-remove:focus-visible{outline:2px solid var(--danger); outline-offset:2px}
+.cart-remove .lid{transform-origin:4px 6.5px; transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.cart-remove:hover .lid{transform:translateY(-1.5px) rotate(-16deg)}
+.cart-item.removing{--dir:1; overflow:hidden; pointer-events:none; animation:cartRemove .5s cubic-bezier(.4,0,.2,1) forwards}
+[dir="rtl"] .cart-item.removing{--dir:-1}
+.cart-item.removing .cart-remove{background:var(--danger); color:#fff}
+.cart-item.removing .lid{animation:lidFlick .4s ease-out forwards}
+@keyframes cartRemove{
+  0%{height:var(--h)}
+  22%{transform:translateX(calc(var(--dir) * -6px)) scale(.985); box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 0 0 3px color-mix(in srgb,var(--danger) 30%,transparent)}
+  55%{opacity:.35; height:var(--h); padding-block:14px; border-width:1px}
+  100%{opacity:0; transform:translateX(calc(var(--dir) * 56px)) scale(.9); filter:blur(8px); height:0; margin-bottom:0; padding-block:0; border-width:0; box-shadow:none}}
+@keyframes lidFlick{0%{transform:none}35%{transform:translateY(-2.5px) rotate(-26deg)}100%{transform:translateY(-1.5px) rotate(-16deg)}}
+
+/* ===== Liquid glass, round two: rim light, warm refraction at the edges, a second drifting colour layer, menu icons ===== */
+:root{--g-rim:1;
+  --g-edge:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.3),inset 3px 3px 10px -4px rgba(255,255,255,.7),inset -4px -4px 12px -6px color-mix(in srgb,var(--gold) 45%,transparent)}
+:root[data-theme="dark"]{--g-rim:.55;
+  --g-edge:inset 1px 1px 0 rgba(255,255,255,.3),inset -1px -1px 0 rgba(255,255,255,.07),inset 3px 3px 10px -4px rgba(255,255,255,.12),inset -4px -4px 12px -6px color-mix(in srgb,var(--gold) 22%,transparent)}
+.menu-card,.drink-card,.social-card,.about,.reservation-container,.delivery-container,.admin-login,.admin-dashboard,.empty-menu{backdrop-filter:blur(22px) saturate(1.9) brightness(1.07) contrast(1.02); -webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.07) contrast(1.02)}
+.reservation-container,.delivery-container,.admin-login,.admin-dashboard,footer{position:relative}
+header::before,footer::before,.about::before,.social-card::before,.reservation-container::before,.delivery-container::before,.admin-login::before,.admin-dashboard::before{content:""; position:absolute; inset:0; z-index:1; border-radius:inherit; padding:1.5px; pointer-events:none; opacity:var(--g-rim);
+  background:conic-gradient(from 200deg,rgba(255,255,255,.95),rgba(255,255,255,.08) 22%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.06) 74%,rgba(255,255,255,.95));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude}
+body::after{content:""; position:fixed; inset:-15%; z-index:-1; pointer-events:none; animation:meshDrift2 46s ease-in-out infinite alternate;
+  background:radial-gradient(28vmax 28vmax at 78% 12%,color-mix(in srgb,var(--gold) 38%,transparent),transparent 70%),radial-gradient(34vmax 34vmax at 8% 82%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),radial-gradient(22vmax 22vmax at 50% 45%,rgba(255,255,255,.35),transparent 70%)}
+:root[data-theme="dark"] body::after{opacity:.5}
+@keyframes meshDrift2{to{transform:translate3d(-5%,4%,0) scale(1.15) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+
+/* Menu: glass panel, icon per option, current section highlighted */
+.menu-panel{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03)),color-mix(in srgb,var(--brown-900) 80%,transparent); backdrop-filter:blur(26px) saturate(1.8); -webkit-backdrop-filter:blur(26px) saturate(1.8); border:1px solid rgba(255,255,255,.22); border-radius:26px; box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -4px -4px 14px -8px color-mix(in srgb,var(--gold) 40%,transparent),0 28px 56px -18px rgba(0,0,0,.65)}
+.menu-panel::after{border-radius:26px 26px 0 0}
+.menu-panel :is(a,.admin-link){gap:14px; border-radius:14px}
+.menu-panel :is(a,.admin-link)::after{content:""; order:-1; flex:none; width:22px; height:22px; background:var(--gold); -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat; transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.menu-panel :is(a,.admin-link):hover::after{transform:scale(1.16) rotate(-5deg)}
+.menu-panel :is(a,.admin-link):hover:not(:active){background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06)); box-shadow:inset 1px 1px 0 rgba(255,255,255,.3)}
+.menu-panel a[aria-current]{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07)); box-shadow:inset 1px 1px 0 rgba(255,255,255,.4)}
+.menu-panel a[aria-current]::before{opacity:1}
+.menu-panel a[href$="#home"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#menu"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3v6a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21V3c-2.4 1.6-3.5 4.6-3.5 7.5H17'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#drinks"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1.2 11.6a1.4 1.4 0 0 1-1.4 1.4H8.6a1.4 1.4 0 0 1-1.4-1.4zM5 8h14M13 8l1.8-5H18'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#about"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.2M12 7.7v.1'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#reservation"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#delivery"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5h11v9.5h-11zM13.5 9.5h4.2l3 3.3V16h-7.2'/%3E%3Ccircle cx='7' cy='17.6' r='1.9'/%3E%3Ccircle cx='17' cy='17.6' r='1.9'/%3E%3C/svg%3E")}
+.menu-panel a[href$="#social"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='12' r='2.5'/%3E%3Ccircle cx='18' cy='6' r='2.5'/%3E%3Ccircle cx='18' cy='18' r='2.5'/%3E%3Cpath d='m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6'/%3E%3C/svg%3E")}
+.menu-panel #adminNavButton{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E")}
+.social-card{position:relative}
+
+
+/* ===== Order type switch and send animations ===== */
+.delivery-container:not([data-mode="table"]) .only-table,.delivery-container[data-mode="table"] .only-delivery,
+.delivery-container:not([data-mode="table"]) .lbl-t,.delivery-container[data-mode="table"] .lbl-d{display:none}
+.order-type{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0 0 24px; padding:6px; border-radius:22px; background:var(--g-soft); border:1px solid var(--g-brd); box-shadow:var(--g-edge)}
+.order-type legend{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.ot-opt{position:relative; margin:0; font-weight:600; cursor:pointer}
+.ot-opt input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.ot-face{display:flex; align-items:center; justify-content:center; gap:10px; padding:13px 10px; border-radius:16px; color:var(--brown-700); transition:background .3s,color .3s,box-shadow .3s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ot-opt:hover .ot-face{background:color-mix(in srgb,var(--brown-700) 10%,transparent)}
+.ot-opt input:checked+.ot-face{background:var(--brown-700); color:var(--surface); box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),0 12px 22px -10px color-mix(in srgb,var(--accent) 75%,transparent)}
+.ot-opt input:active+.ot-face{transform:scale(.97)}
+.ot-opt input:focus-visible+.ot-face{outline:2px solid var(--accent); outline-offset:2px}
+
+.submit-button{transition:all .38s cubic-bezier(.65,0,.35,1)}
+.submit-button.sending{pointer-events:none; overflow:hidden; white-space:nowrap}
+.submit-button.sending::before{display:none}
+.submit-button.morph,.submit-button.sent{color:transparent!important; -webkit-text-fill-color:transparent; text-shadow:none}
+.submit-button.morph{padding-inline:0!important}
+.send-done{position:absolute; inset:0; display:grid; place-items:center; color:var(--brown-700); -webkit-text-fill-color:var(--brown-700); font-weight:600; animation:sendDone .3s ease-out both}
+@keyframes sendDone{from{opacity:0; transform:translateY(6px)}}
+.send-overlay{position:absolute; left:0; z-index:20; pointer-events:none}
+.send-actor{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); color:var(--brown-700); will-change:transform}
+.send-overlay.delivery .send-actor{animation:sendRide 1.7s cubic-bezier(.55,0,.35,1) forwards}
+.send-overlay.table .send-actor,.send-overlay.reservation .send-actor{animation:sendPop 1.9s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes sendRide{0%{transform:translate(-50%,-50%) scale(.25); opacity:0}14%{transform:translate(-50%,-50%) scale(1); opacity:1}26%{transform:translate(calc(-50% - 12px),-50%)}92%{opacity:1}100%{transform:translate(calc(-50% + var(--run)),-50%); opacity:0}}
+@keyframes sendPop{0%{transform:translate(-50%,-50%) scale(.2); opacity:0}18%{transform:translate(-50%,-50%) scale(1.12); opacity:1}30%,86%{transform:translate(-50%,-50%) scale(1); opacity:1}100%{opacity:0; transform:translate(-50%,-62%) scale(.9)}}
+.send-overlay.delivery .send-actor svg{animation:sendBob .25s ease-in-out infinite alternate}
+@keyframes sendBob{to{transform:translateY(-2px)}}
+.sx-wheel{animation:sendSpin .3s linear infinite}
+@keyframes sendSpin{to{transform:rotate(360deg)}}
+.send-overlay.delivery .send-actor::before,.send-overlay.delivery .send-actor::after{content:""; position:absolute; right:100%; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,var(--gold)); transform-origin:right; animation:sendLines .18s linear infinite alternate}
+.send-overlay.delivery .send-actor::before{top:34%; width:52px}
+.send-overlay.delivery .send-actor::after{top:62%; width:34px; animation-delay:.09s}
+@keyframes sendLines{to{transform:scaleX(.55)}}
+.send-puff{position:absolute; top:64%; width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.9); opacity:0; animation:sendPuff .7s ease-out forwards}
+@keyframes sendPuff{0%{opacity:.9; transform:scale(.4)}100%{opacity:0; transform:translate(-16px,-12px) scale(2.3)}}
+.sx-lid{transform-origin:53px 48px; animation:sendLid .5s .55s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes sendLid{to{transform:translate(7px,-17px) rotate(24deg)}}
+.sx-steam{opacity:0; animation:sendSteam 1s .85s ease-out infinite}
+.sx-steam.s2{animation-delay:1s}.sx-steam.s3{animation-delay:1.15s}
+@keyframes sendSteam{0%{opacity:0; transform:translateY(4px)}40%{opacity:.9}100%{opacity:0; transform:translateY(-10px)}}
+.sx-spark{opacity:0; transform-box:fill-box; transform-origin:center; animation:sendSpark .7s .75s ease-out infinite}
+.sx-spark.s2{animation-delay:.95s}
+@keyframes sendSpark{0%{opacity:0; transform:scale(.2) rotate(0)}50%{opacity:1; transform:scale(1.1) rotate(45deg)}100%{opacity:0; transform:scale(.4) rotate(90deg)}}
+.sx-flame{transform-origin:32px 22px; animation:sendFlame .35s ease-in-out infinite alternate}
+@keyframes sendFlame{to{transform:scale(.88,1.1) rotate(-3deg)}}
+.sx-badge{transform-box:fill-box; transform-origin:center; animation:sendBadge .5s .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes sendBadge{from{transform:scale(0)}}
+.sx-tick{stroke-dasharray:1; stroke-dashoffset:1; animation:sendTick .45s 1s ease-out forwards}
+@keyframes sendTick{to{stroke-dashoffset:0}}
+
+/* ===== Order popup: choose table or home ===== */
+.modal-actions{flex-wrap:wrap}
+.modal-actions .button{flex:1 1 150px; display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 12px}
+.modal-actions .button svg{flex:none}
+.modal-cancel{display:block; width:100%; margin-top:10px; padding:10px; border:0; border-radius:12px; background:none; color:var(--muted); font:inherit; font-weight:600; cursor:pointer; transition:background .2s,color .2s}
+.modal-cancel:hover{background:var(--g-soft); color:var(--text)}
+#adminSection,[href="#adminSection"],#adminButton{display:none!important}
+
+#bookCta{padding-top:0; padding-bottom:0}
+#drinks{padding-bottom:20px}
+#about{padding-top:24px}
+.book-btn{display:inline-flex; align-items:center; gap:10px}
+[dir=rtl] .book-arrow{transform:scaleX(-1)}
+
+#openStatus::before{content:""; display:inline-block; width:9px; height:9px; margin-inline-end:6px; border-radius:50%; background:currentColor}
+.badge::before{content:"\f005"; font-family:"Font Awesome 6 Free"; font-weight:900; margin-inline-end:4px}
